@@ -1,0 +1,52 @@
+/* 3D 倉頡鍵盤：鍵帽有厚度（下方深色側面＋陰影），按下時鍵帽往下沉、側面變薄，放開彈回來。 */
+.kb3d { --u: clamp(34px, 6.2vw, 62px); --gap: calc(var(--u) * 0.12); --depth: calc(var(--u) * 0.14);
+  perspective: 900px; display: flex; justify-content: center; padding: 10px 6px 18px; user-select: none; touch-action: manipulation; }
+.kb3d-stage { display: flex; flex-direction: column; gap: var(--gap); padding: calc(var(--u) * 0.22);
+  background: linear-gradient(180deg, #2b3445, #1b2230); border-radius: calc(var(--u) * 0.28);
+  box-shadow: 0 calc(var(--u) * 0.18) 0 #121722, 0 calc(var(--u) * 0.35) calc(var(--u) * 0.5) rgba(10, 20, 40, .45), inset 0 1px 0 rgba(255,255,255,.08);
+  transform-style: preserve-3d; transition: transform .4s; }
+.kb3d.tilt .kb3d-stage { transform: rotateX(16deg); }
+.kb3d-row { display: flex; gap: var(--gap); justify-content: center; transform-style: preserve-3d; }
+.kb3d-row.r1 { padding-left: calc(var(--u) * 0.3); }
+.kb3d-row.r2 { padding-left: calc(var(--u) * 0.6); }
+
+.k3d { --top: #fdfdfd; --top2: #e4e8ef; --side: #a6afbd; --ink: #1d2533; --sub: #5d6878;
+  position: relative; width: var(--u); height: var(--u); padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: var(--ink); -webkit-tap-highlight-color: transparent; outline: none; }
+.k3d .cap { position: absolute; inset: 0 0 var(--depth) 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: calc(var(--u) * 0.16);
+  background: radial-gradient(120% 90% at 50% 15%, var(--top) 0%, var(--top2) 100%);
+  box-shadow: 0 var(--depth) 0 var(--side), 0 calc(var(--depth) + 3px) 6px rgba(0,0,0,.45),
+              inset 0 2px 0 rgba(255,255,255,.9), inset 0 -3px 4px rgba(0,0,0,.08);
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out, filter .15s; }
+.k3d .cap b { font-size: calc(var(--u) * 0.46); line-height: 1; font-weight: 800; }
+.k3d .cap i { font-style: normal; font-size: calc(var(--u) * 0.2); color: var(--sub); margin-top: calc(var(--u) * 0.05); font-weight: 600; letter-spacing: .5px; }
+.k3d:hover .cap { filter: brightness(1.04); }
+/* 按下：鍵帽往下沉到底座，側面只剩一點點 */
+.k3d.down .cap { transform: translateY(calc(var(--depth) - 2px)); box-shadow: 0 2px 0 var(--side), 0 3px 3px rgba(0,0,0,.4), inset 0 2px 5px rgba(0,0,0,.18); filter: brightness(.95); }
+/* 按對：一圈綠光；按錯：紅光搖一下 */
+.k3d.hit .cap::after, .k3d.miss .cap::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; pointer-events: none; animation: kRing .45s ease-out forwards; }
+.k3d.hit .cap::after { border: 3px solid #34d399; }
+.k3d.miss .cap::after { border: 3px solid #f87171; }
+.k3d.miss .cap { animation: kShake .3s; }
+@keyframes kRing { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.35); } }
+@keyframes kShake { 25% { margin-left: -4px; } 75% { margin-left: 4px; } }
+/* 下一個要按的鍵：發光＋輕輕跳 */
+.k3d.next .cap { --top: #fff7d1; --top2: #ffd84d; outline: 3px solid #f59e0b; outline-offset: 2px; animation: kBob 1s ease-in-out infinite; }
+.k3d.next2 .cap { --top: #fffbe8; --top2: #fde68a; }
+@keyframes kBob { 50% { transform: translateY(-3px); } }
+.k3d.down.next .cap { animation: none; }
+/* 字根分類顏色（鍵帽頂面） */
+.k3d.g1 { --top: #fff8f0; --top2: #ffe2c4; --side: #d29a62; }
+.k3d.g2 { --top: #f3fbff; --top2: #cdeaff; --side: #6e9fc6; }
+.k3d.g3 { --top: #fbf5ff; --top2: #e7d4ff; --side: #9c7cc8; }
+.k3d.g4 { --top: #f3fff6; --top2: #c9f2d5; --side: #63aa7b; }
+.k3d.g5 { --top: #f6f6f6; --top2: #d9dadd; --side: #8b8f97; }
+.k3d.fn { --top: #4b5568; --top2: #353d4d; --side: #1d222c; --ink: #f1f5f9; --sub: #b6c0cf; }
+.k3d.fn .cap b { font-size: calc(var(--u) * 0.32); }
+.k3d.wide { width: calc(var(--u) * 1.6); }
+.k3d.space { width: calc(var(--u) * 4.4); }
+/* 眼動鼠停留：鍵帽下方一條進度 */
+.k3d.dwelling .cap::before { content: ''; position: absolute; left: 10%; bottom: 8%; height: 4px; width: 0; background: #2563eb; border-radius: 2px; animation: kDwell var(--dwell, 900ms) linear forwards; }
+@keyframes kDwell { to { width: 80%; } }
+@media (prefers-reduced-motion: reduce) { .k3d .cap, .kb3d-stage { transition: none; } .k3d.next .cap { animation: none; } }

@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>kb test</title>
+<link rel="stylesheet" href="../css/keyboard.css">
+<style>body{font-family:"Microsoft JhengHei",sans-serif;background:#eef2f7;margin:0;padding:20px}#out{font-size:28px;min-height:40px;background:#fff;padding:10px;border-radius:8px}#st{color:#555}</style>
+<div id="out"></div><div id="st"></div><div id="kb"></div>
+<script src="../assets/data/cjdata.js"></script><script src="../js/cj.js"></script><script src="../js/ime.js"></script><script src="../js/keyboard.js"></script>
+<script>
+const out=document.getElementById('out'),st=document.getElementById('st');
+const ime=new CangjieIME({onCommit:t=>out.textContent+=t,onChange:s=>st.textContent=(s.chinese?'中':'英')+' '+s.code+' '+s.names+' | '+s.cands.map((c,i)=>(i+1)+c).join(' ')});
+const kb=new Keyboard3D(document.getElementById('kb'),{onKey:k=>ime.press(k)});
+kb.followPhysical();
+document.addEventListener('keydown',e=>{if(ime.key(e))e.preventDefault()});
+document.addEventListener('keyup',e=>{if(ime.key(e))e.preventDefault()});
+kb.hint(['o','i']);
+</script></html>
